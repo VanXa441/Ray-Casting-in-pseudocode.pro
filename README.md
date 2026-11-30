@@ -10,7 +10,7 @@ Paste the main code code.txt into the editor.
 
 You can create custom levels by making new text files in the editor's file panel (e.g. level2.txt).
 
-Use 1 for walls and 0 for open paths. Here is an example layout you can copy and paste into a file named level2.txt:
+Use 1 for walls and 0 for open paths. Here is an example layout you can copy and and use as inspiration to create a file named level2.txt:
 
 Example only! Do Not Copy contains spaces:
 11111111
