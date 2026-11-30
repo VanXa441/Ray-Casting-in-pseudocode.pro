@@ -12,14 +12,7 @@ You can create custom levels by making new text files in the editor's file panel
 
 Use 1 for walls and 0 for open paths. Here is an example layout you can copy and paste into a file named level2.txt:
 
-11111111
-10000001
-10011001
-10000001
-10001111
-11000001
-10001001
-11111111
+1111111110000001100110011000000110001111110000011000100111111111
 
 
 3. Using Your Own File Names
