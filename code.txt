@@ -1,0 +1,23 @@
+DECLARE file, line : STRING
+DECLARE a, x_row , y_row : INTEGER
+
+file ← "level2.txt"
+line ← ""
+x_row← 0
+y_row←0
+CALL CREATECANVAS("2d_map", 640, 480)
+
+//file opening and drawing 2 d map
+OPENFILE file FOR READ
+WHILE NOT EOF(file) DO
+    READFILE file, line
+    FOR colum ← 1 TO 8
+        IF SUBSTRING(line,colum,1) <> "0" THEN 
+            x_row←colum * 60
+            
+            CALL DRAWRECT("2d_map", x_row, y_row, 60,60, "white","",0)
+        ENDIF
+    NEXT colum
+    y_row← y_row +60
+ENDWHILE
+CLOSEFILE file
