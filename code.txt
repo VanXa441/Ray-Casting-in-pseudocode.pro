@@ -30,7 +30,7 @@ PROCEDURE pop_canvas()
 ENDPROCEDURE
 
 CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
-
+CALL pop_canvas()
 EVENT KEYDOWN
     IF event.key = "w" THEN 
         player_y ← player_y - 10
