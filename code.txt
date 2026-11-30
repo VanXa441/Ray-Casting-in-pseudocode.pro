@@ -13,6 +13,8 @@ CALL CREATECANVAS("2d_map", 640, 480)
 
 //file opening and drawing 2 d map
 PROCEDURE pop_canvas()
+    x_row←0
+    y_row←0
     OPENFILE file FOR READ
     WHILE NOT EOF(file) DO
         READFILE file, line
@@ -32,19 +34,29 @@ CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
 EVENT KEYDOWN
     IF event.key = "w" THEN 
         player_y ← player_y - 10
+        CALL CLEARCANVAS("2d_map",0,0,640,480)
+        CALL pop_canvas()
+        CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
     ENDIF
     IF event.key = "s" THEN
         player_y ← player_y +10 
+        CALL CLEARCANVAS("2d_map",0,0,640,480)
+        CALL pop_canvas()
+        CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
+        
     ENDIF 
     IF event.key = "d" THEN 
         player_x← player_x + 10
+        CALL CLEARCANVAS("2d_map",0,0,640,480)
+        CALL pop_canvas()
+        CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
+        
     ENDIF
     IF event.key = "a" THEN
         player_x← player_x -10
+        CALL CLEARCANVAS("2d_map",0,0,640,480)
+        CALL pop_canvas()
+        CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
     ENDIF
     CALL pop_canvas()
-    CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
-    CALL CLEARCANVAS("2d_map",0,0,640,480)
-    
-
 ENDEVENT
