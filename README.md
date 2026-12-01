@@ -12,15 +12,8 @@ You can create custom levels by making new text files in the editor's file panel
 
 Use 1 for walls and 0 for open paths. Here is an example layout you can copy and and use as inspiration to create a file named level2.txt:
 
-Example only! Do Not Copy contains spaces:
-11111111
-10000001
-10011001
-10000001
-10001111
-11000001
-10001001
-11111111
+Example only!:
+1111111110000001100110011000000110001111110000011000100111111111
 
 level files must be strictly eight by eight grids composed of 1 and 0 entirely without spaces and other characters otherwise the 2d conversion won't work
 
