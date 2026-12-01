@@ -1,8 +1,8 @@
 DECLARE file, line : STRING
 DECLARE x_row , y_row : INTEGER
 DECLARE player_x, player_y:REAL
-DECLARE image_storage_number : ARRAY[1:16] OF INTEGER
-DECLARE center_of_sprite , mouse_y, mouse_x , sprite_x_center ,sprite_y_center  : REAL
+DECLARE image_storage_number: ARRAY[1:16] OF INTEGER
+DECLARE center_of_sprite , mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_gradient,x1,x2,y1,y2: REAL
 
 
 
@@ -17,9 +17,45 @@ center_of_sprite←0
 
 sprite_x_center← player_x +19
 sprite_y_center← player_y + 19
+//////////////////
+// MATH SECTION///
+//////////////////
+pi← 3.1415926535897
+// x values
+x1 ← 4
+x2 ← 0 
+// y values
+y1← 4
+y2←0
+final_y ← y1- y2
+final_x ← x1-x2
+// gradient_x
+gradient_x ← final_y/final_x
+//Computer Minimax Polynomial
+//x * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)
 
+//HOME MADE ARCTAN2 function
+IF final_x > 0 AND final_y > 0 THEN 
+    arctan_gradient ← gradient_x*(0.999866 - 0.3302995 * gradient_x^2 + 0.180141 * gradient_x^4 - 0.085133 * gradient_x^6 + 0.0208351 * gradient_x^8)
+    IF final_x < 0 AND final_y > 0 AND gradient_x < 0 THEN
+        arctan_gradient ← (gradient_x*(0.999866 - 0.3302995 * gradient_x^2 + 0.180141 * gradient_x^4 - 0.085133 * gradient_x^6 + 0.0208351 * gradient_x^8)+pi)
+        IF final_x <0 AND final_x < 0 AND gradient_x > 0 THEN
+            arctan_gradient ← (gradient_x*(0.999866 - 0.3302995 * gradient_x^2 + 0.180141 * gradient_x^4 - 0.085133 * gradient_x^6 + 0.0208351 * gradient_x^8)-pi)
+        ENDIF
+    ENDIF
+ENDIF
+OUTPUT arctan_gradient
+OUTPUT arctan_gradient*(180/pi)," degrees"
 
+//x * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radiants
 
+// only if run < 0 
+// if the y is posotive after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8) + pi
+// if the y is negatatve after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)  - pi
+// else just do arcatan x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)
+// convert the radiants to degrees with radiants*180/pi
+
+/////////Finally the end//
 
 CALL CREATECANVAS("2d_map", 640, 480)
 
