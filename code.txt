@@ -2,60 +2,42 @@ DECLARE file, line : STRING
 DECLARE x_row , y_row : INTEGER
 DECLARE player_x, player_y:REAL
 DECLARE image_storage_number: ARRAY[1:16] OF INTEGER
-DECLARE center_of_sprite , mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_gradient,x1,x2,y1,y2: REAL
+DECLARE center_of_sprite , mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_gradient,x1,x2,y1,y2, inv , base_angle: REAL
 
-
-
-
+// file variable name
 file ← "level2.txt"
+
+// empty strign for parsing lines from text file
 line ← ""
+
+// the row we need to reset back to 0 for substring to work again for txt to tile output
 x_row←0
 y_row←0
+
+// the values of the sprite
+//player is character or sprite
 player_x ← 130
 player_y ← 70
 center_of_sprite←0 
 
+//set mouse values to 0 for arctan2
+mouse_x ← 0
+mouse_y ← 0
+
+// find the center of sprite for y and x
 sprite_x_center← player_x +19
 sprite_y_center← player_y + 19
+
 //////////////////
 // MATH SECTION///
 //////////////////
 pi← 3.1415926535897
-// x values
-x1 ← 4
-x2 ← 0 
-// y values
-y1← 4
-y2←0
-final_y ← y1- y2
-final_x ← x1-x2
-// gradient_x
-gradient_x ← final_y/final_x
-//Computer Minimax Polynomial
-//x * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)
-
-//HOME MADE ARCTAN2 function
-IF final_x > 0 AND final_y > 0 THEN 
-    arctan_gradient ← gradient_x*(0.999866 - 0.3302995 * gradient_x^2 + 0.180141 * gradient_x^4 - 0.085133 * gradient_x^6 + 0.0208351 * gradient_x^8)
-    IF final_x < 0 AND final_y > 0 AND gradient_x < 0 THEN
-        arctan_gradient ← (gradient_x*(0.999866 - 0.3302995 * gradient_x^2 + 0.180141 * gradient_x^4 - 0.085133 * gradient_x^6 + 0.0208351 * gradient_x^8)+pi)
-        IF final_x <0 AND final_x < 0 AND gradient_x > 0 THEN
-            arctan_gradient ← (gradient_x*(0.999866 - 0.3302995 * gradient_x^2 + 0.180141 * gradient_x^4 - 0.085133 * gradient_x^6 + 0.0208351 * gradient_x^8)-pi)
-        ENDIF
-    ENDIF
-ENDIF
-OUTPUT arctan_gradient
-OUTPUT arctan_gradient*(180/pi)," degrees"
-
-//x * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radiants
-
-// only if run < 0 
-// if the y is posotive after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8) + pi
-// if the y is negatatve after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)  - pi
-// else just do arcatan x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)
-// convert the radiants to degrees with radiants*180/pi
-
-/////////Finally the end//
+// x values for gradient
+x1 ← sprite_x_center
+x2 ← mouse_x
+// y values for gradient
+y1← sprite_y_center
+y2←mouse_y
 
 CALL CREATECANVAS("2d_map", 640, 480)
 
@@ -80,38 +62,111 @@ ENDPROCEDURE
 CALL pop_canvas()
 CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
 
+// character updating for movement
 EVENT KEYDOWN
-    IF event.key = "w" THEN 
+    IF event.key = "w" OR event.key = "W" THEN 
         player_y ← player_y - 10
         CALL CLEARCANVAS("2d_map",0,0,640,480)
         CALL pop_canvas()
         CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
+        sprite_x_center← player_x +19
+        sprite_y_center← player_y + 19
     ENDIF
-    IF event.key = "s" THEN
+    IF event.key = "s" OR event.key ="S" THEN
         player_y ← player_y +10 
         CALL CLEARCANVAS("2d_map",0,0,640,480)
         CALL pop_canvas()
         CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
-        
+        sprite_x_center← player_x +19
+        sprite_y_center← player_y + 19
     ENDIF 
-    IF event.key = "d" THEN 
+    IF event.key = "d" OR event.key ="D" THEN 
         player_x← player_x + 10
         CALL CLEARCANVAS("2d_map",0,0,640,480)
         CALL pop_canvas()
         CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
-        
+        sprite_x_center← player_x +19
+        sprite_y_center← player_y + 19
     ENDIF
-    IF event.key = "a" THEN
+    IF event.key = "a" OR event.key ="A" THEN
         player_x← player_x -10
         CALL CLEARCANVAS("2d_map",0,0,640,480)
         CALL pop_canvas()
         CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
+        sprite_x_center← player_x +19
+        sprite_y_center← player_y + 19
     ENDIF
     CALL pop_canvas()
 ENDEVENT
 
-
+// mouse tracking to find vaulues for calculations
 EVENT MOUSEMOVE
     mouse_x← event.x 
-    mouse_y← event.y 
+    mouse_y← event.y
+    CALL CLEAR()
+    OUTPUT mouse_x
+    OUTPUT mouse_y
+    CALL home_made_arctan2()
 ENDEVENT
+
+PROCEDURE home_made_arctan2()
+    // x values for gradient
+    x1 ← sprite_x_center
+    x2 ← mouse_x
+
+    y1← sprite_y_center
+    y2←mouse_y
+
+    final_y ← y1-y2
+    final_x ← x2-x1
+    // gradient_x
+    gradient_x ← final_y/final_x
+    //Computer Minimax Polynomial
+    //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)
+
+    //HOME MADE ARCTAN2 function
+    IF gradient_x > 1 THEN// check if the gradient is more than 1 because otherwise it outputs millions
+        inv ← 1 / gradient_x
+        base_angle ← (pi / 2) - (inv * (0.999866 - 0.3302995 * inv^2 + 0.180141 * inv^4 - 0.085133 * inv^6 + 0.0208351 * inv^8))
+    ELSE
+        IF gradient_x < -1 THEN
+            inv ← 1 / gradient_x
+            base_angle ← (-pi / 2) - (inv * (0.999866 - 0.3302995 * inv^2 + 0.180141 * inv^4 - 0.085133 * inv^6 + 0.0208351 * inv^8))
+        ELSE
+            base_angle ← gradient_x * (0.999866 - 0.3302995 * gradient_x^2 + 0.180141 * gradient_x^4 - 0.085133 * gradient_x^6 + 0.0208351 * gradient_x^8)
+        ENDIF
+    ENDIF
+
+    
+    //top rigth polynomial
+     IF final_x > 0 AND final_y >= 0 THEN
+        arctan_gradient ← base_angle
+    ENDIF
+    //bottom right polynomial
+    IF final_x > 0 AND final_y < 0 THEN
+        arctan_gradient ← base_angle
+    ENDIF
+    //left top polynomial
+    IF final_x < 0 AND final_y >= 0 THEN
+        arctan_gradient ← base_angle + pi
+    ENDIF
+    //bottom left polynomial
+    IF final_x < 0 AND final_y < 0 THEN
+        arctan_gradient ← base_angle - pi
+    ENDIF
+
+    CALL CLEAR()
+    OUTPUT arctan_gradient
+    OUTPUT arctan_gradient*(180/pi)," degrees"
+
+
+    //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radiants
+
+    // only if run < 0 
+    // if the y is posotive after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8) + pi
+    // if the y is negatatve after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)  - pi
+    // else just do arcatan x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)
+    // convert the radiants to degrees with radiants*180/pi
+
+    /////////Finally the end
+ENDPROCEDURE
