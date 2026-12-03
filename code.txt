@@ -113,7 +113,7 @@ EVENT MOUSEMOVE
     CALL pop_canvas()
     CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
     CALL home_made_arctan2()
-    CALL draw_line_to_mouse()
+    DRAWLINE("2d_map",x1,y1 ,x2 ,y2 , "blue", 1)
     
 
 ENDEVENT
@@ -183,14 +183,3 @@ PROCEDURE home_made_arctan2()
 
     /////////Finally the end
 ENDPROCEDURE
-
-
-PROCEDURE draw_line_to_mouse()
-    x1_line ← sprite_x_center
-    y1_line ← sprite_y_center
-
-    x2_line ← x1_line + 10 * COS(arctan_value )
-    y2_line ← y1_line + 10 * SIN(arctan_value )
-    DRAWLINE("2d_map",x1,y1 ,x2 ,y2 , "blue", 1)
-
-ENDPROCEDURE 
