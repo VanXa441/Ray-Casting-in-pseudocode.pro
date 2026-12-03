@@ -2,7 +2,7 @@ DECLARE file, line : STRING
 DECLARE x_row , y_row : INTEGER
 DECLARE player_x, player_y:REAL
 DECLARE image_storage_number: ARRAY[1:16] OF INTEGER
-DECLARE center_of_sprite , mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_gradient,x1,x2,y1,y2, inv , base_angle: REAL
+DECLARE mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_gradient,x1,x2,y1,y2, inv , base_angle, mouseY,mouseX: REAL
 
 // file variable name
 file ← "level2.txt"
@@ -18,7 +18,6 @@ y_row←0
 //player is character or sprite
 player_x ← 130
 player_y ← 70
-center_of_sprite←0 
 
 //set mouse values to 0 for arctan2
 mouse_x ← 0
@@ -104,21 +103,24 @@ EVENT MOUSEMOVE
     mouse_x← event.x 
     mouse_y← event.y
     CALL CLEAR()
-    OUTPUT mouse_x
-    OUTPUT mouse_y
+    mouseX ← mouse_x - 317 
+    mouseY ← mouse_y - 114
+    OUTPUT mouseX
+    OUTPUT mouseY
     CALL home_made_arctan2()
 ENDEVENT
 
 PROCEDURE home_made_arctan2()
     // x values for gradient
     x1 ← sprite_x_center
-    x2 ← mouse_x
+    x2 ← mouseX
 
     y1← sprite_y_center
-    y2←mouse_y
+    y2←mouseY
 
     final_y ← y1-y2
     final_x ← x2-x1
+    OUTPUT "                                 y"final_y 
     // gradient_x
     gradient_x ← final_y/final_x
     //Computer Minimax Polynomial
@@ -156,10 +158,10 @@ PROCEDURE home_made_arctan2()
     ENDIF
 
     CALL CLEAR()
-    OUTPUT arctan_gradient
-    OUTPUT arctan_gradient*(180/pi)," degrees"
-
-
+    OUTPUT "                                     ",arctan_gradient
+    OUTPUT "                                     ",arctan_gradient*(180/pi)," degrees"
+    OUTPUT"                          x", mouseX
+    OUTPUT"                          y",mouseY
     //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radiants
 
     // only if run < 0 
