@@ -2,7 +2,7 @@ DECLARE file, line : STRING
 DECLARE x_row , y_row : INTEGER
 DECLARE player_x, player_y:REAL
 DECLARE image_storage_number: ARRAY[1:16] OF INTEGER
-DECLARE mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_gradient,x1,x2,y1,y2, inv , base_angle, mouseY,mouseX: REAL
+DECLARE mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_value ,x1_line,x2_line,y1_line,y2_line, inv , base_angle, mouseY,mouseX,x1,x2,y1,y2: REAL
 
 // file variable name
 file ← "level2.txt"
@@ -27,9 +27,7 @@ mouse_y ← 0
 sprite_x_center← player_x +19
 sprite_y_center← player_y + 19
 
-//////////////////
-// MATH SECTION///
-//////////////////
+
 pi← 3.1415926535897
 // x values for gradient
 x1 ← sprite_x_center
@@ -58,6 +56,7 @@ PROCEDURE pop_canvas()
     CLOSEFILE file
 ENDPROCEDURE
 
+
 CALL pop_canvas()
 CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
 
@@ -70,6 +69,7 @@ EVENT KEYDOWN
         CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
         sprite_x_center← player_x +19
         sprite_y_center← player_y + 19
+
     ENDIF
     IF event.key = "s" OR event.key ="S" THEN
         player_y ← player_y +10 
@@ -78,6 +78,7 @@ EVENT KEYDOWN
         CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
         sprite_x_center← player_x +19
         sprite_y_center← player_y + 19
+
     ENDIF 
     IF event.key = "d" OR event.key ="D" THEN 
         player_x← player_x + 10
@@ -86,6 +87,7 @@ EVENT KEYDOWN
         CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
         sprite_x_center← player_x +19
         sprite_y_center← player_y + 19
+
     ENDIF
     IF event.key = "a" OR event.key ="A" THEN
         player_x← player_x -10
@@ -102,14 +104,24 @@ ENDEVENT
 EVENT MOUSEMOVE
     mouse_x← event.x 
     mouse_y← event.y
-    CALL CLEAR()
-    mouseX ← mouse_x - 317 
+
+    mouseX ← mouse_x - 500// look for default position of x on the window screen and change for larger windows or smaller for correct scalar vector calculation
     mouseY ← mouse_y - 114
     OUTPUT mouseX
     OUTPUT mouseY
+    CALL CLEARCANVAS("2d_map",0,0,640,480)
+    CALL pop_canvas()
+    CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
     CALL home_made_arctan2()
+    CALL draw_line_to_mouse()
+    
+
 ENDEVENT
 
+
+//////////////////
+// MATH SECTION///
+//////////////////
 PROCEDURE home_made_arctan2()
     // x values for gradient
     x1 ← sprite_x_center
@@ -120,7 +132,6 @@ PROCEDURE home_made_arctan2()
 
     final_y ← y1-y2
     final_x ← x2-x1
-    OUTPUT "                                 y"final_y 
     // gradient_x
     gradient_x ← final_y/final_x
     //Computer Minimax Polynomial
@@ -142,24 +153,24 @@ PROCEDURE home_made_arctan2()
     
     //top rigth polynomial
      IF final_x > 0 AND final_y >= 0 THEN
-        arctan_gradient ← base_angle
+        arctan_value    ← base_angle
     ENDIF
     //bottom right polynomial
     IF final_x > 0 AND final_y < 0 THEN
-        arctan_gradient ← base_angle
+        arctan_value    ← base_angle
     ENDIF
     //left top polynomial
     IF final_x < 0 AND final_y >= 0 THEN
-        arctan_gradient ← base_angle + pi
+        arctan_value    ← base_angle + pi
     ENDIF
     //bottom left polynomial
     IF final_x < 0 AND final_y < 0 THEN
-        arctan_gradient ← base_angle - pi
+        arctan_value    ← base_angle - pi
     ENDIF
 
     CALL CLEAR()
-    OUTPUT "                                     ",arctan_gradient
-    OUTPUT "                                     ",arctan_gradient*(180/pi)," degrees"
+    OUTPUT "                                     ",arctan_value
+    OUTPUT "                                     ",arctan_value*(180/pi)," degrees"
     OUTPUT"                          x", mouseX
     OUTPUT"                          y",mouseY
     //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radiants
@@ -172,3 +183,14 @@ PROCEDURE home_made_arctan2()
 
     /////////Finally the end
 ENDPROCEDURE
+
+
+PROCEDURE draw_line_to_mouse()
+    x1_line ← sprite_x_center
+    y1_line ← sprite_y_center
+
+    x2_line ← x1_line + 10 * COS(arctan_value )
+    y2_line ← y1_line + 10 * SIN(arctan_value )
+    DRAWLINE("2d_map",x1,y1 ,x2 ,y2 , "blue", 1)
+
+ENDPROCEDURE 
