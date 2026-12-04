@@ -1,8 +1,9 @@
 DECLARE file, line : STRING
-DECLARE x_row , y_row , wall_height, value_substring: INTEGER
+DECLARE x_row , y_row , wall_height,row, map_x_indx, map_y_indx: INTEGER
 DECLARE player_x, player_y:REAL
 DECLARE mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_value ,x1_line,x2_line,y1_line,y2_line, inv , base_angle, mouseY,mouseX,x1,x2,y1,y2, grid_row, grid_column: REAL
-DECLARE 2d_map_array:ARRAY [1:8,1:8] OF INTEGER
+DECLARE map_array:ARRAY [1:8 , 1:8] OF INTEGER
+
 
 // file variable name
 file ← "level2.txt"
@@ -42,51 +43,64 @@ CALL CREATECANVAS("RAY_MAP", 240, 480)
 PROCEDURE pop_canvas()
     x_row←0
     y_row←0
+    row ← 1
+
     OPENFILE file FOR READ
     WHILE NOT EOF(file) DO
         READFILE file, line
         FOR colum ← 1 TO 8 
-            value_substring ←SUBSTRING(line,colum,1)
-            IF value_substring <> "0" THEN 
-                2d_map_array[colum,]← value_substring
+            IF SUBSTRING(line,colum,1) <> "0" THEN 
+                map_array[colum,row]← 1
                 x_row←colum * 60
                 CALL DRAWRECT("2d_map", x_row, y_row, 60,60, "white","",0)
             ENDIF
         NEXT colum
-        y_row← y_row +60
+        row ← row + 1
+        y_row← y_row + 60
     ENDWHILE
     CLOSEFILE file
 ENDPROCEDURE
 
 
 CALL pop_canvas()
-CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
-
+CALL DRAWCIRCLE("2d_map",sprite_x_center,sprite_y_center, 19, "Green", "white", 1)
 // character updating for movement
 EVENT KEYDOWN
     IF event.key = "w" OR event.key = "W" THEN 
         player_y ← player_y - 10
         CALL CLEARCANVAS("2d_map",0,0,640,480)
         CALL pop_canvas()
-        CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
+        CALL DRAWCIRCLE("2d_map",sprite_x_center,sprite_y_center, 19, "blue", "white", 2)
+        mouseX ← mouse_x
+        mouseY ← mouse_y - 35
+        DRAWLINE("2d_map",sprite_x_center,sprite_y_center ,mouseX ,mouseY , "blue", 1)
     ENDIF
     IF event.key = "s" OR event.key ="S" THEN
         player_y ← player_y +10 
         CALL CLEARCANVAS("2d_map",0,0,640,480)
         CALL pop_canvas()
-        CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
+        CALL DRAWCIRCLE("2d_map",sprite_x_center,sprite_y_center, 19, "blue", "white", 2)
+        mouseX ← mouse_x
+        mouseY ← mouse_y - 35
+        DRAWLINE("2d_map",sprite_x_center,sprite_y_center ,mouseX ,mouseY , "blue", 1)
     ENDIF 
     IF event.key = "d" OR event.key ="D" THEN 
         player_x← player_x + 10
         CALL CLEARCANVAS("2d_map",0,0,640,480)
         CALL pop_canvas()
-        CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
+        CALL DRAWCIRCLE("2d_map",sprite_x_center,sprite_y_center, 19, "blue", "white", 2)
+        mouseX ← mouse_x
+        mouseY ← mouse_y - 35
+        DRAWLINE("2d_map",sprite_x_center,sprite_y_center ,mouseX ,mouseY , "blue", 1)
     ENDIF
     IF event.key = "a" OR event.key ="A" THEN
         player_x← player_x -10
         CALL CLEARCANVAS("2d_map",0,0,640,480)
         CALL pop_canvas()
-        CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
+        CALL DRAWCIRCLE("2d_map",sprite_x_center,sprite_y_center, 19, "blue", "white", 2)
+        mouseX ← mouse_x
+        mouseY ← mouse_y - 35
+        DRAWLINE("2d_map",sprite_x_center,sprite_y_center ,mouseX ,mouseY , "blue", 1)
     ENDIF
 	  sprite_x_center← player_x +19
 	  sprite_y_center← player_y + 19
@@ -98,29 +112,28 @@ EVENT MOUSEMOVE
     mouse_y← event.y
     mouseX ← mouse_x
     mouseY ← mouse_y - 35
-    OUTPUT mouseX
-    OUTPUT mouseY
+    //OUTPUT mouseX
+    //OUTPUT mouseY
     CALL CLEARCANVAS("2d_map",0,0,640,480)
     CALL pop_canvas()
-    CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
-    CALL home_made_arctan2()
-    DRAWLINE("2d_map",x1,y1 ,x2 ,y2 , "blue", 1)
+    CALL DRAWCIRCLE("2d_map",sprite_x_center,sprite_y_center, 19, "blue", "white", 2)
+    DRAWLINE("2d_map",sprite_x_center,sprite_y_center ,mouseX ,mouseY , "blue", 1)
 ENDEVENT
 
-PROCEDURE find_grid_value_for_X_Y(2d_map_x:REAL, 2d_map_y:REAL)
-    2d_map_x ← map_x/60
-    2d_map_intercept_y ← map_y/60
+PROCEDURE find_grid_value_for_X_Y(map_x:REAL, map_y:REAL)
+    map_x_indx ← map_x/60
+    map_y_indx ← map_y/60
 ENDPROCEDURE
 //////////////////
 // MATH SECTION///
 //////////////////
-PROCEDURE home_made_arctan2()
+PROCEDURE home_made_arctan2(input_x:REAL,input_y:REAL)
     // x values for gradient
     x1 ← sprite_x_center
-    x2 ← mouseX
+    x2 ← input_x
 
-    y1← sprite_y_center
-    y2←mouseY
+    y1 ← sprite_y_center
+    y2 ← input_y
 
     final_y ← y2-y1
     final_x ← x2-x1
@@ -162,8 +175,6 @@ PROCEDURE home_made_arctan2()
     CALL CLEAR()
     //OUTPUT "                                     ",arctan_value
     //OUTPUT "                                     ",arctan_value*(180/pi)," degrees"
-    OUTPUT"                          x", mouseX
-    OUTPUT"                          y",mouseY
     //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radiants
 
     // only if run < 0 
