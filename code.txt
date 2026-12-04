@@ -8,7 +8,7 @@ DECLARE map_array:ARRAY [1:8 , 1:8] OF INTEGER
 // file variable name
 file ← "level2.txt"
 
-// empty strign for parsing lines from text file
+// empty string for parsing lines from text file
 line ← ""
 
 // the row we need to reset back to 0 for substring to work again for txt to tile output
@@ -48,13 +48,13 @@ PROCEDURE pop_canvas()
     OPENFILE file FOR READ
     WHILE NOT EOF(file) DO
         READFILE file, line
-        FOR colum ← 1 TO 8 
-            IF SUBSTRING(line,colum,1) <> "0" THEN 
-                map_array[colum,row]← 1
-                x_row←colum * 60
+        FOR column ← 1 TO 8 
+            IF SUBSTRING(line,column,1) <> "0" THEN 
+                map_array[column,row]← 1
+                x_row←column * 60
                 CALL DRAWRECT("2d_map", x_row, y_row, 60,60, "white","",0)
             ENDIF
-        NEXT colum
+        NEXT column
         row ← row + 1
         y_row← y_row + 60
     ENDWHILE
@@ -106,7 +106,7 @@ EVENT KEYDOWN
 	  sprite_y_center← player_y + 19
 ENDEVENT
 
-// mouse tracking to find vaulues for calculations
+// mouse tracking to find values for calculations
 EVENT MOUSEMOVE
     mouse_x← event.x 
     mouse_y← event.y
@@ -121,8 +121,8 @@ EVENT MOUSEMOVE
 ENDEVENT
 
 PROCEDURE find_grid_value_for_X_Y(map_x:REAL, map_y:REAL)
-    map_x_indx ← map_x/60
-    map_y_indx ← map_y/60
+    map_x_indx ← INT(map_x/60)
+    map_y_indx ← INT(map_y/60)
 ENDPROCEDURE
 //////////////////
 // MATH SECTION///
@@ -139,7 +139,7 @@ PROCEDURE home_made_arctan2(input_x:REAL,input_y:REAL)
     final_x ← x2-x1
     // gradient_x
     gradient_x ← final_y/final_x
-    //Computer Minimax Polynomial
+    //Compute Minimax Polynomial
     //x * (0.999866 - 0.3302995 * x^2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8)
 
     //HOME MADE ARCTAN2 function
@@ -155,7 +155,7 @@ PROCEDURE home_made_arctan2(input_x:REAL,input_y:REAL)
         ENDIF
     ENDIF
 
-    //top rigth polynomial
+    //top right polynomial
      IF final_x > 0 AND final_y >= 0 THEN
         arctan_value    ← base_angle
     ENDIF
@@ -175,12 +175,12 @@ PROCEDURE home_made_arctan2(input_x:REAL,input_y:REAL)
     CALL CLEAR()
     //OUTPUT "                                     ",arctan_value
     //OUTPUT "                                     ",arctan_value*(180/pi)," degrees"
-    //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radiants
+    //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radians
 
     // only if run < 0 
-    // if the y is posotive after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x^2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8) + pi
-    // if the y is negatatve after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x^2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8)  - pi
-    // else just do arcatan x_gradient * (0.999866 - 0.3302995 * x^2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8)
+    // if the y is positive after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x^2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8) + pi
+    // if the y is negative after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x^2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8)  - pi
+    // else just do arctan x_gradient * (0.999866 - 0.3302995 * x^2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8)
     // convert the radiants to degrees with radiants*180/pi
 
     /////////Finally the end
