@@ -1,8 +1,8 @@
 DECLARE file, line : STRING
-DECLARE x_row , y_row , wall_height : INTEGER
+DECLARE x_row , y_row , wall_height, value_substring: INTEGER
 DECLARE player_x, player_y:REAL
-DECLARE image_storage_number: ARRAY[1:16] OF INTEGER
 DECLARE mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_value ,x1_line,x2_line,y1_line,y2_line, inv , base_angle, mouseY,mouseX,x1,x2,y1,y2, grid_row, grid_column: REAL
+DECLARE 2d_map_array:ARRAY [1:8,1:8] OF INTEGER
 
 // file variable name
 file ← "level2.txt"
@@ -46,7 +46,9 @@ PROCEDURE pop_canvas()
     WHILE NOT EOF(file) DO
         READFILE file, line
         FOR colum ← 1 TO 8 
-            IF SUBSTRING(line,colum,1) <> "0" THEN 
+            value_substring ←SUBSTRING(line,colum,1)
+            IF value_substring <> "0" THEN 
+                2d_map_array[colum,]← value_substring
                 x_row←colum * 60
                 CALL DRAWRECT("2d_map", x_row, y_row, 60,60, "white","",0)
             ENDIF
@@ -94,9 +96,8 @@ ENDEVENT
 EVENT MOUSEMOVE
     mouse_x← event.x 
     mouse_y← event.y
-
-    mouseX ← mouse_x //- 316 // 500// look for default position of x on the window screen and change for larger windows or smaller for correct scalar vector calculation
-    mouseY ← mouse_y - 30
+    mouseX ← mouse_x
+    mouseY ← mouse_y - 35
     OUTPUT mouseX
     OUTPUT mouseY
     CALL CLEARCANVAS("2d_map",0,0,640,480)
@@ -104,20 +105,11 @@ EVENT MOUSEMOVE
     CALL DRAWIMAGE("2d_map","character.png",player_x,player_y, 38, 38)
     CALL home_made_arctan2()
     DRAWLINE("2d_map",x1,y1 ,x2 ,y2 , "blue", 1)
-    
-
 ENDEVENT
 
-PROCEDURE find_grid_value_for_X_Y()
-    wall_height ← 60
-    //sprite_x_center
-    //sprite_y_center
-
-
-
-    //DRAWLINE("RAY_MAP",x3,y3,x4,y4, "blue",1)
-
-
+PROCEDURE find_grid_value_for_X_Y(2d_map_x:REAL, 2d_map_y:REAL)
+    2d_map_x ← map_x/60
+    2d_map_intercept_y ← map_y/60
 ENDPROCEDURE
 //////////////////
 // MATH SECTION///
@@ -130,12 +122,12 @@ PROCEDURE home_made_arctan2()
     y1← sprite_y_center
     y2←mouseY
 
-    final_y ← y1-y2
+    final_y ← y2-y1
     final_x ← x2-x1
     // gradient_x
     gradient_x ← final_y/final_x
     //Computer Minimax Polynomial
-    //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)
+    //x * (0.999866 - 0.3302995 * x^2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8)
 
     //HOME MADE ARCTAN2 function
     IF gradient_x > 1 THEN// check if the gradient is more than 1 because otherwise it outputs millions
@@ -150,7 +142,6 @@ PROCEDURE home_made_arctan2()
         ENDIF
     ENDIF
 
-    
     //top rigth polynomial
      IF final_x > 0 AND final_y >= 0 THEN
         arctan_value    ← base_angle
@@ -173,12 +164,12 @@ PROCEDURE home_made_arctan2()
     //OUTPUT "                                     ",arctan_value*(180/pi)," degrees"
     OUTPUT"                          x", mouseX
     OUTPUT"                          y",mouseY
-    //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radiants
+    //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radiants
 
     // only if run < 0 
-    // if the y is posotive after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8) + pi
-    // if the y is negatatve after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)  - pi
-    // else just do arcatan x_gradient * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8)
+    // if the y is posotive after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x^2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8) + pi
+    // if the y is negatatve after y1-y2 then x_gradient * (0.999866 - 0.3302995 * x^2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8)  - pi
+    // else just do arcatan x_gradient * (0.999866 - 0.3302995 * x^2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8)
     // convert the radiants to degrees with radiants*180/pi
 
     /////////Finally the end
