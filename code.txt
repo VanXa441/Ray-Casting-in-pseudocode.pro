@@ -1,8 +1,8 @@
 DECLARE file, line : STRING
-DECLARE x_row , y_row : INTEGER
+DECLARE x_row , y_row , wall_height : INTEGER
 DECLARE player_x, player_y:REAL
 DECLARE image_storage_number: ARRAY[1:16] OF INTEGER
-DECLARE mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_value ,x1_line,x2_line,y1_line,y2_line, inv , base_angle, mouseY,mouseX,x1,x2,y1,y2: REAL
+DECLARE mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_value ,x1_line,x2_line,y1_line,y2_line, inv , base_angle, mouseY,mouseX,x1,x2,y1,y2, grid_row, grid_column: REAL
 
 // file variable name
 file ← "level2.txt"
@@ -37,7 +37,7 @@ y1← sprite_y_center
 y2←mouse_y
 
 CALL CREATECANVAS("2d_map", 640, 480)
-
+CALL CREATECANVAS("RAY_MAP", 240, 480)
 //file opening and drawing 2 d map
 PROCEDURE pop_canvas()
     x_row←0
@@ -95,8 +95,8 @@ EVENT MOUSEMOVE
     mouse_x← event.x 
     mouse_y← event.y
 
-    mouseX ← mouse_x - 500// look for default position of x on the window screen and change for larger windows or smaller for correct scalar vector calculation
-    mouseY ← mouse_y - 114
+    mouseX ← mouse_x //- 316 // 500// look for default position of x on the window screen and change for larger windows or smaller for correct scalar vector calculation
+    mouseY ← mouse_y - 30
     OUTPUT mouseX
     OUTPUT mouseY
     CALL CLEARCANVAS("2d_map",0,0,640,480)
@@ -108,7 +108,17 @@ EVENT MOUSEMOVE
 
 ENDEVENT
 
+PROCEDURE find_grid_value_for_X_Y()
+    wall_height ← 60
+    //sprite_x_center
+    //sprite_y_center
 
+
+
+    //DRAWLINE("RAY_MAP",x3,y3,x4,y4, "blue",1)
+
+
+ENDPROCEDURE
 //////////////////
 // MATH SECTION///
 //////////////////
@@ -159,8 +169,8 @@ PROCEDURE home_made_arctan2()
     ENDIF
 
     CALL CLEAR()
-    OUTPUT "                                     ",arctan_value
-    OUTPUT "                                     ",arctan_value*(180/pi)," degrees"
+    //OUTPUT "                                     ",arctan_value
+    //OUTPUT "                                     ",arctan_value*(180/pi)," degrees"
     OUTPUT"                          x", mouseX
     OUTPUT"                          y",mouseY
     //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x4 - 0.085133 * x6 + 0.0208351 * x8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radiants
