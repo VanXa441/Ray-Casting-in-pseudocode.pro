@@ -1,12 +1,9 @@
 DECLARE file, line : STRING
-DECLARE x_row , y_row,row, map_x_indx, map_y_indx: INTEGER
+DECLARE x_row , y_row,row, map_x_indx, map_y_indx,ray_x, ray_y: INTEGER
 DECLARE player_x, player_y:REAL
-DECLARE mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_value ,x1_line,x2_line,y1_line,y2_line, inv , base_angle, mouseY,mouseX,x1,x2,y1,y2, grid_row, grid_column, aim_angle,ray_dir_x, ray_dir_y: REAL
+DECLARE mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_value ,x1_line,x2_line,y1_line,y2_line, inv , base_angle, mouseY,mouseX,x1,x2,y1,y2, grid_row, grid_column, aim_angle,ray_dir_x, ray_dir_y, ray_cord_y, ray_cord_x ,sprite_value_div_60_x ,sprite_value_div_60_y : REAL
 DECLARE map_array:ARRAY [1:8 , 1:8] OF INTEGER
 
-// ai variables
-DECLARE : REAL
-DECLARE : INTEGER
 
 
 // file variable name
@@ -82,7 +79,7 @@ EVENT KEYDOWN
     mouseY ← mouse_y - 35
     sprite_x_center← player_x +19
     sprite_y_center← player_y + 19
-    CALL DRAWCIRCLE("2d_map",sprite_x_center,sprite_y_center, 19, "blue", "white", 2)
+    DRAWCIRCLE("2d_map",sprite_x_center,sprite_y_center, 19, "blue", "white", 2)
     DRAWLINE("2d_map",sprite_x_center,sprite_y_center ,mouseX ,mouseY , "blue", 1)
     aim_angle ← home_made_arctan2(sprite_x_center,sprite_y_center,mouseX,mouseY) //mouse aim angle
     CALL ray_cast()
@@ -109,16 +106,59 @@ ENDEVENT
 
 
 PROCEDURE ray_cast()
-
-    ray_dir_x ← COS(aim_angle)
-    ray_dir_y ← SIN(aim_angle)
-
+    ray_dir_x ← COS(aim_angle*(180/pi))
+    ray_dir_y ← SIN(aim_angle*(180/pi))
+    ray_x ← sprite_x_center
+    ray_y ← sprite_y_center
+    //for finding actual x position and round to upper value
+    REPEAT
+        IF ray_dir_x > 0 THEN
+            sprite_value_div_60_x ← ray_x/60 
+            ray_cord_x ← INT(sprite_value_div_60_x + 1)
+            ray_x ← ray_cord_x*60
+        ELSE 
+            IF ray_dir_x < 0 THEN
+                sprite_value_div_60_x ← ray_x/60
+                ray_cord_x ← INT(sprite_value_div_60_x - 1)
+                ray_x ← ray_cord_x*60
+            ENDIF
+        ENDIF
+        IF ray_dir_y > 0 THEN
+            sprite_value_div_60_y ← ray_y/60 
+            ray_cord_y ← INT(sprite_value_div_60_x - 1)
+            ray_y ← ray_cord_y*60
+        ELSE 
+            IF ray_dir_y < 0 THEN
+                sprite_value_div_60_y ← ray_y/60
+                ray_cord_y ← INT(sprite_value_div_60_y + 1)
+                ray_y ← ray_cord_y*60
+            ENDIF
+        ENDIF
+        CALL find_grid_value_for_X_Y(ray_cord_x,ray_cord_y)
+    UNTIL map_array[map_x_indx,map_y_indx] <> 0
+    CALL CLEAR()
+    OUTPUT map_array[map_x_indx,map_y_indx]
+    DRAWLINE("2d_map",sprite_x_center,sprite_y_center, ray_y, ray_x , "black", 2)
 ENDPROCEDURE
 
 
 PROCEDURE find_grid_value_for_X_Y(map_x:REAL, map_y:REAL)
     map_x_indx ← INT(map_x/60)+1
     map_y_indx ← INT(map_y/60)+1
+    IF map_x_indx > 8 THEN 
+        map_x_indx ← 8 
+    ELSE    
+        IF map_x_indx < 1 THEN 
+            map_x_indx ← 1
+        ENDIF 
+    ENDIF
+    IF map_y_indx > 8 THEN 
+        map_y_indx ← 8 
+    ELSE    
+        IF map_y_indx < 1 THEN 
+            map_y_indx ← 1
+        ENDIF 
+    ENDIF
 ENDPROCEDURE
 
 
@@ -138,15 +178,15 @@ FUNCTION home_made_arctan2( input_x1:REAL , input_y1:REAL , input_x2:REAL , inpu
     final_x ← x2-x1
     // gradient_x
     IF final_x = 0 THEN
-        IF final_y > 0 THEN
-            RETURN pi / 2
+    IF final_y > 0 THEN
+        RETURN pi / 2
+    ELSE
+        IF final_y < 0 THEN
+            RETURN -pi / 2
         ELSE
-            IF final_y < 0 THEN
-                RETURN -pi / 2
-            ELSE
-                RETURN 0
-            ENDIF
+            RETURN 0
         ENDIF
+    ENDIF
     ENDIF
     gradient_x ← final_y/final_x
     //Compute Minimax Polynomial
@@ -183,8 +223,7 @@ FUNCTION home_made_arctan2( input_x1:REAL , input_y1:REAL , input_x2:REAL , inpu
     ENDIF
     
     RETURN arctan_value
-
-    //CALL CLEAR()
+    CALL CLEAR()
     //OUTPUT "                                     ",arctan_value
     //OUTPUT "                                     ",arctan_value*(180/pi)," degrees"
     //x * (0.999866 - 0.3302995 * x2 + 0.180141 * x^4 - 0.085133 * x^6 + 0.0208351 * x^8) * (± pi) to account for the other half of the 360 otherwise just arctan will get confused and give wrong radians
