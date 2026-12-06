@@ -1,1 +1,82 @@
+DECLARE cur_x,cur_y, wall_val,next_x,next_y,step_x,step_y, dist_x , dist_y:REAL 
+PROCEDURE ray_cast()
+    ray_dir_x ← COS(aim_angle * (180 / pi))
+    ray_dir_y ← SIN(aim_angle * (180 / pi))
 
+    IF ray_dir_x < 0.0001 THEN
+        IF ray_dir_x > -0.0001 THEN
+            ray_dir_x ← 0
+        ENDIF
+    ENDIF
+    IF ray_dir_y < 0.0001 THEN
+        IF ray_dir_y > -0.0001 THEN
+            ray_dir_y ← 0
+        ENDIF
+    ENDIF
+
+    cur_x ← sprite_x_center
+    cur_y ← sprite_y_center
+    wall_val ← 0
+
+    REPEAT
+        // Next vertical grid line (X)
+        IF ray_dir_x > 0 THEN
+            next_x ← (INT(cur_x / 60) + 1) * 60
+            step_x ← 1
+        ENDIF
+        IF ray_dir_x < 0 THEN
+            next_x ← INT(cur_x / 60) * 60
+            step_x ← -1
+        ENDIF
+        IF ray_dir_x = 0 THEN
+            step_x ← 0
+        ENDIF
+
+        // Next horizontal grid line (Y)
+        IF ray_dir_y > 0 THEN
+            next_y ← (INT(cur_y / 60) + 1) * 60
+            step_y ← 1
+        ENDIF
+        IF ray_dir_y < 0 THEN
+            next_y ← INT(cur_y / 60) * 60
+            step_y ← -1
+        ENDIF
+        IF ray_dir_y = 0 THEN
+            step_y ← 0
+        ENDIF
+
+        // Ray distance to next vertical and horizontal boundaries
+        IF step_x <> 0 THEN
+            dist_x ← (next_x - cur_x) / ray_dir_x
+        ELSE
+            dist_x ← 999999
+        ENDIF
+
+        IF step_y <> 0 THEN
+            dist_y ← (next_y - cur_y) / ray_dir_y
+        ELSE
+            dist_y ← 999999
+        ENDIF
+
+        // Step only to whichever boundary is closer first
+        IF dist_x < dist_y THEN
+            cur_y ← cur_y + (ray_dir_y * dist_x)
+            cur_x ← next_x + (step_x * 0.01)
+        ELSE
+            cur_x ← cur_x + (ray_dir_x * dist_y)
+            cur_y ← next_y + (step_y * 0.01)
+        ENDIF
+
+        CALL find_grid_value_for_X_Y(cur_x, cur_y)
+
+        IF map_x_indx <= 1 OR map_x_indx >= 8 OR map_y_indx <= 1 OR map_y_indx >= 8 THEN
+            wall_val ← 1
+        ELSE
+            wall_val ← map_array[map_y_indx, map_x_indx]
+        ENDIF
+    UNTIL wall_val <> 0
+
+    CALL CLEAR()
+    OUTPUT wall_val
+    CALL DRAWLINE("2d_map", sprite_x_center, sprite_y_center, cur_x, cur_y, "black", 5)
+ENDPROCEDURE
