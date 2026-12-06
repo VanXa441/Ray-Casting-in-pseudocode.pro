@@ -136,8 +136,8 @@ ENDEVENT
 
 PROCEDURE ray_cast()
     //ai
-    ray_dir_x ← COS(aim_angle)
-    ray_dir_y ← SIN(aim_angle)
+    ray_dir_x ← COS(aim_angle*(180/pi))
+    ray_dir_y ← SIN(aim_angle*(180/pi))
 
     IF ray_dir_x = 0 THEN
         delta_x ← 999999999
