@@ -1,0 +1,34 @@
+PROCEDURE ray_cast()
+    ray_dir_x ← COS(aim_angle*(180/pi))
+    ray_dir_y ← SIN(aim_angle*(180/pi))
+    ray_x ← sprite_x_center
+    ray_y ← sprite_y_center
+
+    IF ray_dir_x < 0.0001 AND ray_dir_x > -0.0001 THEN
+            ray_dir_x ← 0
+    ENDIF
+    IF ray_dir_y < 0.0001 AND ray_dir_y > -0.0001 THEN
+            ray_dir_y ← 0
+    ENDIF
+
+    REPEAT
+        IF ray_dir_x > 0 THEN
+            sprite_value_div_60_x ← ray_x/60 
+            ray_cord_x ← INT(sprite_value_div_60_x + 1)
+            next_x ← ray_cord_x*60
+        ELSE 
+            IF ray_dir_x < 0 THEN
+                sprite_value_div_60_x ← ray_x/60
+                ray_cord_x ← INT(sprite_value_div_60_x - 1)
+                next_x ← ray_cord_x*60
+            ENDIF
+        ENDIF
+        new_y← ((next_x- ray_x)/ray_dir_x)*ray_dir_y
+        ray_x← next_x
+        ray_y← new_y + ray_y
+        CALL find_grid_value_for_X_Y(next_x, new_y)
+   
+    UNTIL map_array[map_x_indx,map_y_indx] <> 0
+    CALL CLEAR()
+    DRAWLINE("2d_map",sprite_x_center,sprite_y_center,next_x, new_y, "black", 2)
+ENDPROCEDURE
