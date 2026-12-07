@@ -110,6 +110,14 @@ PROCEDURE ray_cast()
     ray_dir_y ← SIN(aim_angle*(180/pi))
     ray_x ← sprite_x_center
     ray_y ← sprite_y_center
+
+    IF ray_dir_x < 0.0001 AND ray_dir_x > -0.0001 THEN
+            ray_dir_x ← 0
+    ENDIF
+    IF ray_dir_y < 0.0001 AND ray_dir_y > -0.0001 THEN
+            ray_dir_y ← 0
+    ENDIF
+
     //for finding actual x position and round to upper value
     REPEAT
         IF ray_dir_x > 0 THEN
