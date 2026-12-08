@@ -118,8 +118,7 @@ PROCEDURE ray_cast()
             ray_dir_y ← 0
     ENDIF
 
-    //for finding actual x position and round to upper value
-    REPEAT
+    REPEAT // reapeat steping y and x which ever is bigger untill the value of the tile we are in is 1
         IF ray_dir_x > 0 THEN 
             New_x ← (INT((ray_x/60) + 1)*60)
         ELSE 
@@ -128,21 +127,37 @@ PROCEDURE ray_cast()
             ENDIF
         ENDIF
         IF ray_dir_y > 0 THEN
-            New_y ← (INT((ray_x/60) + 1)*60)
+            New_y ← (INT((ray_y/60) + 1)*60)
 
         ELSE 
             IF ray_dir_y < 0 THEN
-                New_y ← (INT((ray_x/60) - 1)*60)
+                New_y ← (INT((ray_y/60) - 1)*60)
             ENDIF
         ENDIF
+
         step_dif_x← New_x- ray_x
         step_dif_y← New_y- ray_y
+
+        IF step_dif_x < 0 THEN
+            step_dif_x*-1
+        ENDIF 
+
+        IF step_dif_y < 0 THEN
+            step_dif_y*-1
+        ENDIF
+
         IF step_dif_x< step_dif_y THEN
             ray_x← New_x
         ENDIF
+
         IF step_dif_x > step_dif_y THEN 
             ray_y← New_y
         ENDIF
+
+        IF step_dif_x = step_dif_y THEN
+            ray_x← New_x
+        ENDIF  
+
         CALL find_grid_value_for_X_Y(ray_x, ray_y)
         wall_value← map_array[map_x_indx,map_y_indx]
 
