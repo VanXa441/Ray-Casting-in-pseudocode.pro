@@ -1,7 +1,7 @@
 DECLARE file, line : STRING
 DECLARE x_row , y_row,row, map_x_indx, map_y_indx,wall_value: INTEGER
 DECLARE player_x, player_y:REAL
-DECLARE mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_value ,x1_line,x2_line,y1_line,y2_line, inv , base_angle, mouseY,mouseX,x1,x2,y1,y2, grid_row, grid_column, aim_angle,ray_dir_x, ray_dir_y, ray_cord_y, ray_cord_x, New_x, New_y, step_dif_x, step_dif_y,ray_x, ray_y: REAL
+DECLARE mouse_y, mouse_x , sprite_x_center ,sprite_y_center,pi, gradient_x,final_y,final_x, arctan_value ,x1_line,x2_line,y1_line,y2_line, inv , base_angle, mouseY,mouseX,x1,x2,y1,y2, grid_row, grid_column, aim_angle,ray_dir_x, ray_dir_y, ray_cord_y, ray_cord_x, New_x, New_y, step_dif_x, step_dif_y,ray_x, ray_y,scale_factor, no_abs_step_dif_x, no_abs_step_dif_y: REAL
 DECLARE map_array:ARRAY [1:8 , 1:8] OF INTEGER
 
 
@@ -119,7 +119,7 @@ PROCEDURE ray_cast()
     ENDIF
 
     REPEAT // reapeat steping y and x which ever is bigger untill the value of the tile we are in is 1
-        IF ray_dir_x > 0 THEN 
+        IF ray_dir_x > 0 THEN
             New_x ← (INT((ray_x/60) + 1)*60)
         ELSE 
             IF ray_dir_x < 0 THEN
@@ -137,25 +137,36 @@ PROCEDURE ray_cast()
 
         step_dif_x← New_x- ray_x
         step_dif_y← New_y- ray_y
-
+        // ABS fucntion make Integers positive
         IF step_dif_x < 0 THEN
-            step_dif_x*-1
+            no_abs_step_dif_x ← step_dif_x
+            step_dif_x ← step_dif_x*-1
+        ELSE 
+            no_abs_step_dif_x ← step_dif_x
         ENDIF 
-
         IF step_dif_y < 0 THEN
-            step_dif_y*-1
+            no_abs_step_dif_y ← step_dif_y
+           step_dif_y ← step_dif_y*-1
+        ELSE 
+            no_abs_step_dif_y ← step_dif_y
         ENDIF
-
+        //////////
         IF step_dif_x< step_dif_y THEN
-            ray_x← New_x
+            ray_x ← New_x
+            scale_factor← no_abs_step_dif_x/ray_dir_x
+            ray_y ← ray_y+ray_dir_y*scale_factor
         ENDIF
 
         IF step_dif_x > step_dif_y THEN 
-            ray_y← New_y
+            scale_factor← no_abs_step_dif_y/ray_dir_y
+            ray_x← ray_x+ray_dir_x*scale_factor
+            ray_y ← New_y
         ENDIF
 
         IF step_dif_x = step_dif_y THEN
-            ray_x← New_x
+            ray_x ← New_x
+            scale_factor← no_abs_step_dif_x/ray_dir_x
+            ray_y ← ray_y+ray_dir_y*scale_factor
         ENDIF  
 
         CALL find_grid_value_for_X_Y(ray_x, ray_y)
