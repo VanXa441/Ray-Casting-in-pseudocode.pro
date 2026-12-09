@@ -1,0 +1,536 @@
+DECLARE file, line: STRING
+DECLARE row, column: INTEGER
+DECLARE map_x_indx, map_y_indx: INTEGER
+DECLARE player_x, player_y: REAL
+DECLARE sprite_x_center, sprite_y_center: REAL
+DECLARE mouse_x, mouse_y, mouseX, mouseY: REAL
+DECLARE pi, aim_angle: REAL
+
+DECLARE map_array: ARRAY [1:8, 1:8] OF INTEGER
+
+// Raycasting variables
+DECLARE ray_dir_x, ray_dir_y: REAL
+DECLARE delta_x, delta_y, side_x, side_y: REAL
+DECLARE dist_to_wall, corrected_dist: REAL
+DECLARE wall_h, top_y: REAL
+DECLARE wall_val: INTEGER
+DECLARE step_x, step_y: INTEGER
+DECLARE hit_side, steps: INTEGER
+DECLARE ray_angle, fov: REAL
+DECLARE num_rays, ray_index, slice_x: INTEGER
+DECLARE cur_x, cur_y: REAL
+
+// Wall drawing variables
+DECLARE wall_top: REAL
+DECLARE wall_bottom: REAL
+
+// Arctan variables
+DECLARE gradient_x, final_y, final_x: REAL
+DECLARE arctan_value, inv, base_angle: REAL
+DECLARE x1, x2, y1, y2,x_row,y_row: REAL
+DECLARE proposed_x, proposed_y: REAL
+DECLARE test_map_x, test_map_y: INTEGER
+
+// Map settings
+file ← "level2.txt"
+line ← ""
+
+pi ← 3.1415926535897
+
+player_x ← 60
+player_y ← 60
+
+sprite_x_center ← player_x + 19
+sprite_y_center ← player_y + 19
+
+mouse_x ← 0
+mouse_y ← 0
+
+mouseX ← sprite_x_center + 100
+mouseY ← sprite_y_center
+
+CALL CREATECANVAS("2d_map", 480, 480)
+CALL CREATECANVAS("RAY_MAP", 480, 480)
+
+
+// ===================================
+// LOAD AND DRAW MAP
+// ===================================
+
+PROCEDURE pop_canvas()
+    x_row←0
+    y_row←0
+    row ← 1
+    OPENFILE file FOR READ
+    WHILE NOT EOF(file) DO
+        READFILE file, line
+        FOR column ← 1 TO 8 
+            IF SUBSTRING(line,column,1) <> "0" THEN 
+                map_array[row,column]← 1
+                x_row←(column-1)* 60
+                CALL DRAWRECT("2d_map", x_row, y_row, 60,60, "white","",0)
+            ENDIF
+        NEXT column
+        row ← row + 1
+        y_row← y_row + 60
+    ENDWHILE
+    CLOSEFILE file
+ENDPROCEDURE
+
+
+// ===================================
+// DRAW A WALL SLICE
+// ===================================
+
+PROCEDURE draw_wall(slice_x: INTEGER, corrected_dist: REAL)
+
+    IF corrected_dist < 1 THEN
+        corrected_dist ← 1
+    ENDIF
+
+    // Projection of a 60-pixel wall
+    wall_h ← INT((60 * 480) / corrected_dist)
+
+    IF wall_h > 480 THEN
+        wall_h ← 480
+    ENDIF
+
+    wall_top ← INT((480 - wall_h) / 2)
+    wall_bottom ← wall_top + wall_h
+
+    IF hit_side = 0 THEN
+
+        CALL DRAWLINE(
+            "RAY_MAP",
+            slice_x, wall_top,
+            slice_x, wall_bottom,
+            "white", 3
+        )
+
+    ELSE
+
+        CALL DRAWLINE(
+            "RAY_MAP",
+            slice_x, wall_top,
+            slice_x, wall_bottom,
+            "gray", 3
+        )
+
+    ENDIF
+
+ENDPROCEDURE
+
+
+// ===================================
+// DDA RAYCASTING
+// ===================================
+
+PROCEDURE ray_cast(ray_angle: REAL)
+
+    // Convert ray angle from radians to degrees
+    ray_dir_x ← COS(ray_angle * (180 / pi))
+    ray_dir_y ← SIN(ray_angle * (180 / pi))
+
+    // Starting position in the grid
+    map_x_indx ← INT(sprite_x_center / 60) + 1
+    map_y_indx ← INT(sprite_y_center / 60) + 1
+
+    // Reset ray
+    wall_val ← 0
+    steps ← 0
+
+    // ===================================
+    // X DIRECTION
+    // ===================================
+
+    IF ray_dir_x > 0 THEN
+
+        step_x ← 1
+
+        delta_x ← 60 / ray_dir_x
+
+        side_x ← ((map_x_indx * 60) - sprite_x_center) / ray_dir_x
+
+    ELSE
+
+        IF ray_dir_x < 0 THEN
+
+            step_x ← -1
+
+            delta_x ← 60 / (-ray_dir_x)
+
+            side_x ← (sprite_x_center - ((map_x_indx - 1) * 60)) / (-ray_dir_x)
+
+        ELSE
+
+            step_x ← 0
+            delta_x ← 999999
+            side_x ← 999999
+
+        ENDIF
+
+    ENDIF
+
+
+    // ===================================
+    // Y DIRECTION
+    // ===================================
+
+    IF ray_dir_y > 0 THEN
+
+        step_y ← 1
+
+        delta_y ← 60 / ray_dir_y
+
+        side_y ← ((map_y_indx * 60) - sprite_y_center) / ray_dir_y
+
+    ELSE
+
+        IF ray_dir_y < 0 THEN
+
+            step_y ← -1
+
+            delta_y ← 60 / (-ray_dir_y)
+
+            side_y ← (sprite_y_center - ((map_y_indx - 1) * 60)) / (-ray_dir_y)
+
+        ELSE
+
+            step_y ← 0
+            delta_y ← 999999
+            side_y ← 999999
+
+        ENDIF
+
+    ENDIF
+
+
+    // ===================================
+    // TRAVERSE GRID UNTIL WALL IS FOUND
+    // ===================================
+
+    REPEAT
+
+        // Which grid boundary is closer?
+
+        IF side_x < side_y THEN
+
+            side_x ← side_x + delta_x
+
+            map_x_indx ← map_x_indx + step_x
+
+            hit_side ← 0
+
+        ELSE
+
+            side_y ← side_y + delta_y
+
+            map_y_indx ← map_y_indx + step_y
+
+            hit_side ← 1
+
+        ENDIF
+
+
+        // Check whether ray has left the map
+
+        IF map_x_indx < 1 OR map_x_indx > 8 OR
+           map_y_indx < 1 OR map_y_indx > 8 THEN
+
+            wall_val ← 1
+
+        ELSE
+
+            wall_val ← map_array[map_y_indx, map_x_indx]
+
+        ENDIF
+
+        steps ← steps + 1
+
+    UNTIL wall_val <> 0 OR steps >= 200
+
+
+    // ===================================
+    // CALCULATE WALL DISTANCE
+    // ===================================
+
+    IF steps >= 200 THEN
+
+        dist_to_wall ← 999999
+
+    ELSE
+
+        IF hit_side = 0 THEN
+
+            dist_to_wall ← side_x - delta_x
+
+        ELSE
+
+            dist_to_wall ← side_y - delta_y
+
+        ENDIF
+
+    ENDIF
+
+
+    // Calculate exact wall intersection
+    cur_x ← sprite_x_center + ray_dir_x * dist_to_wall
+    cur_y ← sprite_y_center + ray_dir_y * dist_to_wall
+
+ENDPROCEDURE
+
+
+// ===================================
+// RENDER ALL RAYS
+// ===================================
+
+PROCEDURE render_scene()
+
+    // Field of view
+    fov ← 70 * pi / 180
+
+    // Number of rays
+    num_rays ← 241
+
+    // Clear both canvases
+    CALL CLEARCANVAS("2d_map", 0, 0, 480, 480)
+    CALL CLEARCANVAS("RAY_MAP", 0, 0, 480, 480)
+
+    // Redraw map
+    CALL pop_canvas()
+
+
+    FOR ray_index ← 0 TO num_rays - 1
+
+        // Calculate individual ray angle
+        ray_angle ← aim_angle - (fov / 2)
+                     + ray_index * (fov / (num_rays - 1))
+
+
+        // Cast ray
+        CALL ray_cast(ray_angle)
+
+
+        // Draw ray on 2D map
+        CALL DRAWLINE(
+            "2d_map",
+            sprite_x_center, sprite_y_center,
+            cur_x, cur_y,
+            "orange", 1
+        )
+
+
+        // Fish-eye correction
+        corrected_dist ← dist_to_wall *
+                         COS((ray_angle - aim_angle) * (180 / pi))
+
+
+        // Position of this ray on the 3D canvas
+        slice_x ← INT(ray_index * 479 / (num_rays - 1))
+
+
+        // Draw vertical wall slice
+        CALL draw_wall(slice_x, corrected_dist)
+
+    NEXT ray_index
+
+
+    // Draw player last
+    CALL DRAWCIRCLE("2d_map",sprite_x_center, sprite_y_center,19,"blue", "white", 2)
+
+    // Preserve player looking direction
+    CALL DRAWLINE(
+        "2d_map",
+        sprite_x_center, sprite_y_center,
+        mouseX, mouseY,
+        "blue", 3
+    )
+
+ENDPROCEDURE
+
+
+// ===================================
+// PLAYER MOVEMENT
+// ===================================
+
+
+EVENT KEYDOWN
+
+    IF event.key = "w" OR event.key = "W" THEN
+
+        // Move forward in the direction the player is looking
+        proposed_x ← player_x + COS(aim_angle * (180 / pi)) * 10
+        proposed_y ← player_y + SIN(aim_angle * (180 / pi)) * 10
+
+        // Check the map cell at the proposed player position
+        test_map_x ← INT((proposed_x + 19) / 60) + 1
+        test_map_y ← INT((proposed_y + 19) / 60) + 1
+
+        // Prevent movement into walls or outside the map
+        IF test_map_x >= 1 AND test_map_x <= 8 AND
+           test_map_y >= 1 AND test_map_y <= 8 THEN
+
+            IF map_array[test_map_y, test_map_x] = 0 THEN
+                player_x ← proposed_x
+                player_y ← proposed_y
+            ENDIF
+
+        ENDIF
+
+    ENDIF
+
+    sprite_x_center ← player_x + 19
+    sprite_y_center ← player_y + 19
+
+    aim_angle ← home_made_arctan2(
+        sprite_x_center, sprite_y_center,
+        mouseX, mouseY
+    )
+
+    CALL render_scene()
+
+ENDEVENT
+
+
+// ===================================
+// MOUSE AIMING
+// ===================================
+
+EVENT MOUSEMOVE
+
+    mouse_x ← event.x
+    mouse_y ← event.y
+
+    mouseX ← mouse_x
+    mouseY ← mouse_y - 35
+
+    aim_angle ← home_made_arctan2(
+        sprite_x_center, sprite_y_center,
+        mouseX, mouseY
+    )
+
+    CALL render_scene()
+
+ENDEVENT
+
+
+// ===================================
+// HOMEMADE ARCTAN2
+// ===================================
+
+FUNCTION home_made_arctan2(
+    input_x1: REAL,
+    input_y1: REAL,
+    input_x2: REAL,
+    input_y2: REAL
+)
+
+    RETURNS REAL
+
+    x1 ← input_x1
+    x2 ← input_x2
+
+    y1 ← input_y1
+    y2 ← input_y2
+
+    final_y ← y2 - y1
+    final_x ← x2 - x1
+
+
+    IF final_x = 0 THEN
+
+        IF final_y > 0 THEN
+            RETURN pi / 2
+        ELSE
+
+            IF final_y < 0 THEN
+                RETURN -pi / 2
+            ELSE
+                RETURN 0
+            ENDIF
+
+        ENDIF
+
+    ENDIF
+
+
+    gradient_x ← final_y / final_x
+
+
+    // Minimax polynomial approximation
+
+    IF gradient_x > 1 THEN
+
+        inv ← 1 / gradient_x
+
+        base_angle ← (pi / 2) -
+            (inv * (0.999866
+            - 0.3302995 * inv^2
+            + 0.180141 * inv^4
+            - 0.085133 * inv^6
+            + 0.0208351 * inv^8
+            ))
+
+    ELSE
+
+        IF gradient_x < -1 THEN
+
+            inv ← 1 / gradient_x
+
+            base_angle ← (-pi / 2) -
+                (inv * (
+0.999866
+                - 0.3302995 * inv^2
+                + 0.180141 * inv^4
+                - 0.085133 * inv^6
+                + 0.0208351 * inv^8
+                ))
+
+        ELSE
+
+            base_angle ← gradient_x * (
+0.999866
+                - 0.3302995 * gradient_x^2
+                + 0.180141 * gradient_x^4
+                - 0.085133 * gradient_x^6
+                + 0.0208351 * gradient_x^8
+            )
+
+        ENDIF
+
+    ENDIF
+
+
+    // Quadrant correction
+
+    IF final_x > 0 AND final_y >= 0 THEN
+        arctan_value ← base_angle
+    ENDIF
+
+    IF final_x > 0 AND final_y < 0 THEN
+        arctan_value ← base_angle
+    ENDIF
+
+    IF final_x < 0 AND final_y >= 0 THEN
+        arctan_value ← base_angle + pi
+    ENDIF
+
+    IF final_x < 0 AND final_y < 0 THEN
+        arctan_value ← base_angle - pi
+    ENDIF
+
+    RETURN arctan_value
+
+ENDFUNCTION
+
+
+// ===================================
+// INITIAL RENDER
+// ===================================
+
+aim_angle ← home_made_arctan2(
+    sprite_x_center, sprite_y_center,
+    mouseX, mouseY
+)
+
+CALL render_scene()
