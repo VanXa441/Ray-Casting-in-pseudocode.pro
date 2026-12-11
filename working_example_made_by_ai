@@ -478,8 +478,7 @@ FUNCTION home_made_arctan2(
             inv ← 1 / gradient_x
 
             base_angle ← (-pi / 2) -
-                (inv * (
-0.999866
+                (inv * (0.999866
                 - 0.3302995 * inv^2
                 + 0.180141 * inv^4
                 - 0.085133 * inv^6
@@ -488,8 +487,7 @@ FUNCTION home_made_arctan2(
 
         ELSE
 
-            base_angle ← gradient_x * (
-0.999866
+            base_angle ← gradient_x * (0.999866
                 - 0.3302995 * gradient_x^2
                 + 0.180141 * gradient_x^4
                 - 0.085133 * gradient_x^6
