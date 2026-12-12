@@ -30,6 +30,24 @@ DECLARE arctan_value, inv, base_angle: REAL
 DECLARE x1, x2, y1, y2,x_row,y_row: REAL
 DECLARE proposed_x, proposed_y: REAL
 DECLARE test_map_x, test_map_y: INTEGER
+// FPS movement
+DECLARE previous_mouse_x: REAL
+DECLARE mouse_sensitivity: REAL
+DECLARE mouse_ready: INTEGER
+DECLARE movement_speed: REAL
+DECLARE key_w, key_a, key_s, key_d: INTEGER
+DECLARE move_x, move_y: REAL
+// movement
+mouse_sensitivity ← 0.009
+previous_mouse_x ← 0
+mouse_ready ← 0
+
+movement_speed ← 3
+
+key_w ← 0
+key_a ← 0
+key_s ← 0
+key_d ← 0
 
 // Map settings
 file ← "level2.txt"
@@ -46,7 +64,7 @@ sprite_y_center ← player_y + 19
 mouse_x ← 0
 mouse_y ← 0
 
-mouseX ← sprite_x_center + 100
+mouseX ← sprite_x_center
 mouseY ← sprite_y_center
 
 CALL CREATECANVAS("2d_map", 480, 480)
@@ -238,42 +256,123 @@ ENDPROCEDURE
 // ===================================
 
 EVENT KEYDOWN
+
+    proposed_x ← player_x
+    proposed_y ← player_y
+
+
+    // ===================================
+    // FORWARD AND BACKWARD
+    // ===================================
+
     IF event.key = "w" OR event.key = "W" THEN
-        // Move forward in the direction the player is looking
-        proposed_x ← player_x + COS(aim_angle * (180 / pi)) * 10
-        proposed_y ← player_y + SIN(aim_angle * (180 / pi)) * 10
-        // Check the map cell at the proposed player position
-        test_map_x ← INT((proposed_x + 19) / 60) + 1
-        test_map_y ← INT((proposed_y + 19) / 60) + 1
-        // Prevent movement into walls or outside the map
-        IF test_map_x >= 1 AND test_map_x <= 8 AND
-           test_map_y >= 1 AND test_map_y <= 8 THEN
-            IF map_array[test_map_y, test_map_x] = 0 THEN
-                player_x ← proposed_x
-                player_y ← proposed_y
-            ENDIF
-        ENDIF
+
+        proposed_x ← player_x +
+            COS(aim_angle * 180 / pi) * 10
+
+        proposed_y ← player_y +
+            SIN(aim_angle * 180 / pi) * 10
+
     ENDIF
+
+
+    IF event.key = "s" OR event.key = "S" THEN
+
+        proposed_x ← player_x -
+            COS(aim_angle * 180 / pi) * 10
+
+        proposed_y ← player_y -
+            SIN(aim_angle * 180 / pi) * 10
+
+    ENDIF
+
+
+    // ===================================
+    // STRAFE LEFT AND RIGHT
+    // ===================================
+
+    IF event.key = "a" OR event.key = "A" THEN
+
+        proposed_x ← player_x +
+            SIN(aim_angle * 180 / pi) * 10
+
+        proposed_y ← player_y -
+            COS(aim_angle * 180 / pi) * 10
+
+    ENDIF
+
+
+    IF event.key = "d" OR event.key = "D" THEN
+
+        proposed_x ← player_x -
+            SIN(aim_angle * 180 / pi) * 10
+
+        proposed_y ← player_y +
+            COS(aim_angle * 180 / pi) * 10
+
+    ENDIF
+
+
+    // ===================================
+    // X COLLISION CHECK
+    // ===================================
+
+    test_map_x ← INT((proposed_x + 19) / 60) + 1
+    test_map_y ← INT((player_y + 19) / 60) + 1
+
+    IF test_map_x >= 1 AND test_map_x <= 8 AND
+       test_map_y >= 1 AND test_map_y <= 8 THEN
+
+        IF map_array[test_map_y,test_map_x] = 0 THEN
+
+            player_x ← proposed_x
+
+        ENDIF
+
+    ENDIF
+
+
+    // ===================================
+    // Y COLLISION CHECK
+    // ===================================
+
+    test_map_x ← INT((player_x + 19) / 60) + 1
+    test_map_y ← INT((proposed_y + 19) / 60) + 1
+
+    IF test_map_x >= 1 AND test_map_x <= 8 AND
+       test_map_y >= 1 AND test_map_y <= 8 THEN
+
+        IF map_array[test_map_y,test_map_x] = 0 THEN
+
+            player_y ← proposed_y
+
+        ENDIF
+
+    ENDIF
+
+
+    // Update player centre
     sprite_x_center ← player_x + 19
     sprite_y_center ← player_y + 19
-    aim_angle ← home_made_arctan2(sprite_x_center, sprite_y_center,mouseX, mouseY)
+
     CALL render_scene()
+
 ENDEVENT
+
+
 
 // ===================================
 // MOUSE AIMING
 // ===================================
 EVENT MOUSEMOVE
-
-    mouse_x ← event.x
-    mouse_y ← event.y
-
-    mouseX ← mouse_x
-    mouseY ← mouse_y - 35
-
-    aim_angle ← home_made_arctan2(sprite_x_center, sprite_y_center,mouseX, mouseY)
+    IF mouse_ready = 0 THEN
+        previous_mouse_x ← event.x 
+        mouse_ready ← 1
+    ELSE
+        aim_angle ← aim_angle +(event.x - previous_mouse_x) * mouse_sensitivity
+        previous_mouse_x ← event.x
+    ENDIF
     CALL render_scene()
-
 ENDEVENT
 
 // ===================================
